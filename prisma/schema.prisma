@@ -1,0 +1,38 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model client {
+  id        Int        @id @default(autoincrement())
+  name      String?    @db.VarChar
+  firstname String?    @db.VarChar
+  address   String?    @db.VarChar
+  email     String?    @unique @db.VarChar
+  password  String?    @db.VarChar
+  purchase  purchase[]
+}
+
+model product {
+  id       Int        @id @default(autoincrement())
+  name     String?
+  price    Decimal?   @db.Decimal
+  purchase purchase[]
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model purchase {
+  product_id Int
+  client_id  Int
+  quantity   Int?
+  date       DateTime @default(now()) @db.Date
+  client     client   @relation(fields: [client_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  product    product  @relation(fields: [product_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([product_id, client_id, date])
+}
